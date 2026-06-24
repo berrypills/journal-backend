@@ -6,6 +6,9 @@ import { seedDatabase } from './seeds';
 import authRoutes from './routes/authRoutes';
 import scheduleRoutes from './routes/scheduleRoutes';
 import studentRoutes from './routes/studentRoutes';
+import { seedTestData } from './seeds/testData';
+
+// ...
 
 dotenv.config();
 
@@ -18,7 +21,7 @@ app.use(express.json());
 // Инициализация БД
 initDb();
 seedDatabase();
-
+seedTestData();
 // Роуты
 app.use('/api/auth', authRoutes);
 app.use('/api/schedule', scheduleRoutes);
