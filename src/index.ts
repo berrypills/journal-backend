@@ -5,12 +5,17 @@ import { initDb } from './config/database';
 import { seedDatabase } from './seeds';
 import authRoutes from './routes/authRoutes';
 import scheduleRoutes from './routes/scheduleRoutes';
+import studentRoutes from './routes/studentRoutes';
+
+// ...
+
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.use('/api/student', studentRoutes);
 app.use(cors());
 app.use(express.json());
 
