@@ -5,35 +5,50 @@ export const seedDatabase = () => {
   initDb();
 
   db.serialize(() => {
-    // Студент
-    const studentPassword = bcrypt.hashSync('student123', 10);
-    db.run(`INSERT OR IGNORE INTO users (name, email, password, role) VALUES (?, ?, ?, ?)`,
-      ['Иван Студент', 'student@mail.com', studentPassword, 'student']
-    );
+    // Проверяем, есть ли уже пользователи
+    db.get(`SELECT COUNT(*) as count FROM users`, (err, row: any) => {
+      if (err) {
+        console.error('❌ Ошибка проверки БД:', err);
+        return;
+      }
 
-    // Преподаватель
-    const teacherPassword = bcrypt.hashSync('teacher123', 10);
-    db.run(`INSERT OR IGNORE INTO users (name, email, password, role) VALUES (?, ?, ?, ?)`,
-      ['Анна Преподаватель', 'teacher@mail.com', teacherPassword, 'teacher']
-    );
+      if (row.count > 0) {
+        console.log('✅ Данные уже есть, пропускаем seed');
+        return;
+      }
 
-    // Группа
-    db.run(`INSERT OR IGNORE INTO groups (id, name) VALUES (?, ?)`, [1, 'Группа 101']);
+      console.log('📦 Добавляем тестовые данные...');
 
-    // Студент → группа
-    db.run(`INSERT OR IGNORE INTO students (user_id, group_id) VALUES (?, ?)`, [1, 1]);
+      // Студент
+      const studentPassword = bcrypt.hashSync('student123', 10);
+      db.run(`INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)`,
+        ['Иван Студент', 'student@mail.com', studentPassword, 'student']
+      );
 
-    // Преподаватель
-    db.run(`INSERT OR IGNORE INTO teachers (user_id) VALUES (?)`, [2]);
+      // Преподаватель
+      const teacherPassword = bcrypt.hashSync('teacher123', 10);
+      db.run(`INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)`,
+        ['Анна Преподаватель', 'teacher@mail.com', teacherPassword, 'teacher']
+      );
 
-    // Предмет
-    db.run(`INSERT OR IGNORE INTO subjects (id, name, teacher_id) VALUES (?, ?, ?)`, [1, 'Математика', 1]);
+      // Группа
+      db.run(`INSERT INTO groups (id, name) VALUES (?, ?)`, [1, 'Группа 101']);
 
-    // Расписание
-    db.run(`INSERT OR IGNORE INTO schedule (group_id, subject_id, day_of_week, time) VALUES (?, ?, ?, ?)`,
-      [1, 1, 1, '10:00']
-    );
+      // Студент → группа
+      db.run(`INSERT INTO students (user_id, group_id) VALUES (?, ?)`, [1, 1]);
 
-    console.log('✅ Тестовые данные добавлены');
+      // Преподаватель
+      db.run(`INSERT INTO teachers (user_id) VALUES (?)`, [2]);
+
+      // Предмет
+      db.run(`INSERT INTO subjects (id, name, teacher_id) VALUES (?, ?, ?)`, [1, 'Математика', 1]);
+
+      // Расписание (только 1 запись)
+      db.run(`INSERT INTO schedule (group_id, subject_id, day_of_week, time) VALUES (?, ?, ?, ?)`,
+        [1, 1, 1, '10:00']
+      );
+
+      console.log('✅ Тестовые данные добавлены');
+    });
   });
 };
