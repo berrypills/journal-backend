@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
-const Login = ({ onLogin }: { onLogin: (token: string, userId: number) => void }) => {
-  const [email, setEmail] = useState('student@mail.com');
-  const [password, setPassword] = useState('student123');
+const Login = ({ onLogin }: { onLogin: (token: string, userId: number, role: string) => void }) => {
+  const [email, setEmail] = useState('teacher@mail.com');
+  const [password, setPassword] = useState('teacher123');
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
@@ -17,10 +17,10 @@ const Login = ({ onLogin }: { onLogin: (token: string, userId: number) => void }
       const data = await res.json();
 
       if (data.token) {
-  localStorage.setItem('token', data.token);
-  localStorage.setItem('userId', String(data.user.id)); // ← ДОБАВЬ ЭТО
-  onLogin(data.token, data.user.id);
-} else {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('role', data.user.role);
+        onLogin(data.token, data.user.id, data.user.role);
+      } else {
         alert(data.error || 'Ошибка входа');
       }
     } catch (error) {
@@ -41,7 +41,7 @@ const Login = ({ onLogin }: { onLogin: (token: string, userId: number) => void }
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           style={{ width: '100%', padding: 10, border: '1px solid #ccc', borderRadius: 4 }}
-          placeholder="student@mail.com"
+          placeholder="teacher@mail.com"
         />
       </div>
 
@@ -52,7 +52,7 @@ const Login = ({ onLogin }: { onLogin: (token: string, userId: number) => void }
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           style={{ width: '100%', padding: 10, border: '1px solid #ccc', borderRadius: 4 }}
-          placeholder="student123"
+          placeholder="teacher123"
         />
       </div>
 
@@ -73,7 +73,7 @@ const Login = ({ onLogin }: { onLogin: (token: string, userId: number) => void }
       </button>
 
       <p style={{ marginTop: 20, fontSize: 14, color: '#666' }}>
-        Тестовый студент: student@mail.com / student123
+        Тестовый преподаватель: teacher@mail.com / teacher123
       </p>
     </div>
   );
