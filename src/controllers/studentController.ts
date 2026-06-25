@@ -99,20 +99,18 @@ export const getStudentDashboard = (req: Request, res: Response) => {
     (err: any, rows: any) => {
       if (!err) result.schedule = rows;
 
-      // 2. Журнал
+      // 2. Журнал с названием предмета
       db.all(
         `
         SELECT 
-          g.date,
-          g.grade,
-          g.type,
-          sub.name as subject,
-          a.status as attendance
-        FROM grades g
-        JOIN subjects sub ON sub.id = g.subject_id
-        LEFT JOIN attendance a ON a.student_id = g.student_id AND a.date = g.date
-        WHERE g.student_id = (SELECT id FROM students WHERE user_id = ?)
-        ORDER BY g.date DESC
+          j.date,
+          j.grade,
+          j.attendance,
+          sub.name as subject_name
+        FROM journal j
+        JOIN subjects sub ON sub.id = j.subject_id
+        WHERE j.student_id = (SELECT id FROM students WHERE user_id = ?)
+        ORDER BY j.date DESC
         `,
         [userId],
         (err2: any, rows2: any) => {

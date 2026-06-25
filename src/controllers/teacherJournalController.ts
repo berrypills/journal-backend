@@ -5,8 +5,6 @@ export const getTeacherJournal = (req: Request, res: Response) => {
   const subjectId = req.params.subjectId;
   const groupId = req.params.groupId;
 
-  console.log('🔍 subjectId:', subjectId, 'groupId:', groupId);
-
   db.all(
     `
     SELECT DISTINCT date
@@ -17,27 +15,21 @@ export const getTeacherJournal = (req: Request, res: Response) => {
     [subjectId, groupId],
     (err, dates: any[]) => {
       if (err) {
-        console.error('❌ Ошибка дат:', err);
         return res.status(500).json({ error: err.message });
       }
 
-      console.log('📅 Даты:', dates);
-
       db.all(
         `
-        SELECT u.id, u.name
-        FROM users u
-        JOIN students s ON s.user_id = u.id
+        SELECT s.id as student_id, u.name
+        FROM students s
+        JOIN users u ON u.id = s.user_id
         WHERE s.group_id = ?
         `,
         [groupId],
         (err, students: any[]) => {
           if (err) {
-            console.error('❌ Ошибка студентов:', err);
             return res.status(500).json({ error: err.message });
           }
-
-          console.log('👨‍🎓 Студенты:', students);
 
           const rows: any[] = [];
           let processed = 0;
@@ -53,14 +45,11 @@ export const getTeacherJournal = (req: Request, res: Response) => {
               FROM journal
               WHERE student_id = ? AND subject_id = ? AND group_id = ?
               `,
-              [student.id, subjectId, groupId],
+              [student.student_id, subjectId, groupId],
               (err, grades: any[]) => {
                 if (err) {
-                  console.error('❌ Ошибка оценок:', err);
                   return res.status(500).json({ error: err.message });
                 }
-
-                console.log(`📊 Оценки для ${student.name}:`, grades);
 
                 const cells = dates.map((date) => {
                   const found = grades.find(g => g.date === date.date);
@@ -69,6 +58,7 @@ export const getTeacherJournal = (req: Request, res: Response) => {
 
                 rows.push({
                   student: student.name,
+                  studentId: student.student_id,
                   cells: cells
                 });
 
@@ -84,6 +74,47 @@ export const getTeacherJournal = (req: Request, res: Response) => {
           });
         }
       );
+    }
+  );
+};
+
+export const updateGrade = (req: Request, res: Response) => {
+  const subjectId = req.params.subjectId;
+  const groupId = req.params.groupId;
+  const { studentId, date, grade, attendance } = req.body;
+
+  db.run(
+    `
+    UPDATE journal
+    SET grade = ?, attendance = ?
+    WHERE student_id = ? AND subject_id = ? AND group_id = ? AND date = ?
+    `,
+    [grade, attendance, studentId, subjectId, groupId, date],
+    function (err) {
+      if (err) {
+        return res.status(500).json({ error: err.message });
+      }
+      res.json({ message: 'Оценка обновлена' });
+    }
+  );
+};
+
+export const createGrade = (req: Request, res: Response) => {
+  const subjectId = req.params.subjectId;
+  const groupId = req.params.groupId;
+  const { studentId, date, grade, attendance } = req.body;
+
+  db.run(
+    `
+    INSERT INTO journal (student_id, subject_id, group_id, date, grade, attendance)
+    VALUES (?, ?, ?, ?, ?, ?)
+    `,
+    [studentId, subjectId, groupId, date, grade, attendance || 'present'],
+    function (err) {
+      if (err) {
+        return res.status(500).json({ error: err.message });
+      }
+      res.json({ message: 'Оценка добавлена' });
     }
   );
 };

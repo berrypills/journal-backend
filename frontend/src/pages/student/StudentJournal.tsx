@@ -11,10 +11,14 @@ const StudentJournal = ({ userId }: { userId: number }) => {
     })
       .then((res) => res.json())
       .then((data) => {
+        console.log('📦 Данные студента:', data);
         setEntries(data.journal || []);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch((err) => {
+        console.error('❌ Ошибка загрузки журнала:', err);
+        setLoading(false);
+      });
   }, [userId]);
 
   if (loading) return <div>⏳ Загрузка...</div>;
@@ -23,7 +27,7 @@ const StudentJournal = ({ userId }: { userId: number }) => {
     return (
       <div>
         <h2>📖 Журнал успеваемости</h2>
-        <p style={{ color: '#666' }}>📭 Здесь пока нет данных.</p>
+        <p style={{ color: '#666' }}>📭 Нет данных</p>
       </div>
     );
   }
@@ -34,6 +38,7 @@ const StudentJournal = ({ userId }: { userId: number }) => {
       <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '16px' }}>
         <thead>
           <tr style={{ background: '#f0f0f0' }}>
+            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Предмет</th>
             <th style={{ border: '1px solid #ccc', padding: '8px' }}>Дата</th>
             <th style={{ border: '1px solid #ccc', padding: '8px' }}>Оценка</th>
             <th style={{ border: '1px solid #ccc', padding: '8px' }}>Посещаемость</th>
@@ -42,9 +47,14 @@ const StudentJournal = ({ userId }: { userId: number }) => {
         <tbody>
           {entries.map((item: any, index: number) => (
             <tr key={`journal-${index}`}>
+              <td style={{ border: '1px solid #ccc', padding: '8px' }}>{item.subject_name || '—'}</td>
               <td style={{ border: '1px solid #ccc', padding: '8px' }}>{item.date}</td>
               <td style={{ border: '1px solid #ccc', padding: '8px' }}>{item.grade}</td>
-              <td style={{ border: '1px solid #ccc', padding: '8px' }}>{item.attendance}</td>
+              <td style={{ border: '1px solid #ccc', padding: '8px' }}>
+                {item.attendance === 'present' ? ' Присутствовал' :
+                 item.attendance === 'late' ? ' Опоздал' :
+                 item.attendance === 'absent' ? ' Отсутствовал' : '—'}
+              </td>
             </tr>
           ))}
         </tbody>
