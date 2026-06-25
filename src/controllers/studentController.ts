@@ -49,7 +49,7 @@ export const getStudentLabs = (req: Request, res: Response) => {
       s.file_path
     FROM labs l
     JOIN subjects sub ON sub.id = l.subject_id
-    LEFT JOIN submissions s ON s.lab_id = l.id AND s.student_id = (
+    LEFT JOIN lab_submissions s ON s.lab_id = l.id AND s.student_id = (
       SELECT id FROM students WHERE user_id = ?
     )
     WHERE l.subject_id IN (
@@ -129,7 +129,7 @@ export const getStudentDashboard = (req: Request, res: Response) => {
             (err3: any, rows3: any) => {
               if (!err3) result.subjects = rows3;
 
-              // 4. Лабораторные
+              // 4. Лабораторные с полями submission_status, submission_score, submission_comment
               db.all(
                 `
                 SELECT 
@@ -144,7 +144,7 @@ export const getStudentDashboard = (req: Request, res: Response) => {
                   s.comment as submission_comment
                 FROM labs l
                 JOIN subjects sub ON sub.id = l.subject_id
-                LEFT JOIN submissions s ON s.lab_id = l.id AND s.student_id = (
+                LEFT JOIN lab_submissions s ON s.lab_id = l.id AND s.student_id = (
                   SELECT id FROM students WHERE user_id = ?
                 )
                 WHERE l.subject_id IN (

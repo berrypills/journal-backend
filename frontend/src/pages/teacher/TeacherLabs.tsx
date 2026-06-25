@@ -59,29 +59,45 @@ const TeacherLabs = ({ userId }: { userId: number }) => {
     setShowModal(true);
   };
 
-  const saveReview = () => {
-    if (!selectedSubmission) return;
-    const token = localStorage.getItem('token');
-    fetch(`http://localhost:3000/api/labs/submission/${selectedSubmission.id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        score: parseInt(score) || null,
-        comment: comment,
-        status: 'checked',
-      }),
+ const saveReview = () => {
+  if (!selectedSubmission) return;
+  const token = localStorage.getItem('token');
+  console.log('📤 Отправка:', {
+    id: selectedSubmission.id,
+    studentId: selectedSubmission.student_id,
+    score: parseInt(score) || null,
+    comment: comment,
+    status: 'checked'
+  });
+
+  fetch(`http://localhost:3000/api/labs/submission/${selectedSubmission.id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      studentId: selectedSubmission.student_id,
+      score: parseInt(score) || null,
+      comment: comment,
+      status: 'checked',
+    }),
+  })
+    .then((res) => {
+      console.log('📡 Статус ответа:', res.status);
+      return res.json();
     })
-      .then((res) => res.json())
-      .then(() => {
-        alert('Оценка сохранена');
-        setShowModal(false);
-        if (selectedLab) loadSubmissions(selectedLab);
-      })
-      .catch(() => alert('Ошибка сохранения'));
-  };
+    .then((data) => {
+      console.log('📦 Ответ сервера:', data);
+      alert('Оценка сохранена');
+      setShowModal(false);
+      if (selectedLab) loadSubmissions(selectedLab);
+    })
+    .catch((err) => {
+      console.error('❌ Ошибка:', err);
+      alert('Ошибка сохранения');
+    });
+};
 
   const getStatusBadge = (status: string) => {
     switch (status) {

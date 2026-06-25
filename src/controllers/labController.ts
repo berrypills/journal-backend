@@ -27,7 +27,8 @@ export const getLabSubmissions = (req: Request, res: Response) => {
     `
     SELECT ls.id, ls.student_id, u.name as student_name, ls.file_url, ls.status, ls.score, ls.comment, ls.submitted_at
     FROM lab_submissions ls
-    JOIN users u ON u.id = ls.student_id
+    JOIN students s ON s.id = ls.student_id
+    JOIN users u ON u.id = s.user_id
     WHERE ls.lab_id = ?
     `,
     [labId],
@@ -42,15 +43,15 @@ export const getLabSubmissions = (req: Request, res: Response) => {
 
 export const updateSubmission = (req: Request, res: Response) => {
   const { id } = req.params;
-  const { score, comment, status } = req.body;
+  const { studentId, score, comment, status } = req.body;
 
   db.run(
     `
     UPDATE lab_submissions
-    SET score = ?, comment = ?, status = ?
+    SET student_id = ?, score = ?, comment = ?, status = ?
     WHERE id = ?
     `,
-    [score, comment, status, id],
+    [studentId, score, comment, status, id],
     function (err) {
       if (err) {
         return res.status(500).json({ error: err.message });
